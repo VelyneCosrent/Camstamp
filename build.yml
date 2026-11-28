@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak zip
+        run: |
+          for z in *.zip; do unzip -qo "$z"; done
+          ls -la TimestampPro
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - run: gradle :app:assembleDebug
+        working-directory: TimestampPro
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EtosTimestamp-apk
+          path: TimestampPro/app/build/outputs/apk/debug/app-debug.apk
